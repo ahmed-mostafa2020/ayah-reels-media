@@ -1,0 +1,4 @@
+# Pexels sources, all checked at 8 frames (2 Dec 2026). v = landscape center-cropped
+NEW: 36177269 window curtain sunset | 11280513 man+child silhouette by sea | 35081872 mosque carpet | 29852207 Hassan II minaret | 35287128 mosque twin minarets | 41363354 autumn oak leaves
+reused: 13348531z 18499673v 7975481 15365458 18303443 10970741 11784745 12139934 5155396v 11480378
+rejected: 4547598 (person in doorway) 31069867 (faces) 36301883 (people) 30708387 (dark jumpy)
