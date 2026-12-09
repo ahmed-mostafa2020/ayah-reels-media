@@ -1,0 +1,4 @@
+# Pexels sources, all checked at 8 frames (9 Dec 2026). v = landscape center-cropped
+NEW: 35798906 man walking silhouette sunset | 12222644 sky clouds sun | 37180549 desert road sunset | 32349013 star trails | 11272939 man on chair from behind sunrise | 35626509 sun rays behind cloud | 39181244 storm mountain lake | 19906163 fog mountains | 28201504 rain on window + plant | 39095746 lone tree field | 37546818 ants at nest hole (cropped to 1080x1920) | 39980274 green wheat | 26628209 wheat field | 39407888 storm clouds valley light | 40999563 stone building interior | 19511991 arched window light
+reused: 13348531z
+rejected: 31985648 & 35819958 (ants not visible) | 35189267 (Mecca city, not the Kaaba) | 35189276 35202016 35110882 (Haram crowds, Kaaba not visible) | 28265425 (tent, colour flicker) | 4434267 (shaky handheld) | 28253431 (5s, too short)
