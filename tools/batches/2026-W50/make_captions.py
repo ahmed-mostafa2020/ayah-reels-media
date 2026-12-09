@@ -44,7 +44,8 @@ for f, date, s, a0, a1, hook, taf, rname, rtag, tags, kw, fc, rshort in B:
     text = (f"{hook} 🤍\n\n﴿{ay}﴾\n[سورة {n} {rng}]\n\n{taf}\n\nتلاوة: الشيخ {rname}\n\n"
             + ("اللهم صلِّ وسلم وبارك على سيدنا محمد ﷺ\n\n" if thu else "") + " ".join("#" + h for h in ht))
     title = f"{hook} | سورة {n} {rng}"
-    yt = f"{kw} 🤍 {hook} | {n} {rng} | {rshort}"
+    yt = (f"{kw} 🤍 {hook} | {n} {rng} | {rshort}" if int(date[-2:]) % 2 == 0
+          else f"{hook} 🤍 {kw} | {n} {rng} | {rshort}")  # vary title order (YouTube rule 3, 9 Dec)
     assert len(yt) <= 100, (yt, len(yt))
     tg = [h.replace("_", " ") for h in ht]
     caps.append(dict(file=f, date=date, title=title, text=text, tags=tg, yt_title=yt, first_comment=fc,
