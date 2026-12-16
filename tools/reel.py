@@ -19,6 +19,7 @@ RECITERS = {
     "alafasy": ("Alafasy_128kbps", "مشاري العفاسي"),
     "minshawi_m": ("Minshawy_Mujawwad_192kbps", "محمد صديق المنشاوي (مجوّد)"),
     "abdulbasit_m": ("Abdul_Basit_Mujawwad_128kbps", "عبد الباسط عبد الصمد (مجوّد)"),
+    "husary": ("Husary_128kbps", "محمود خليل الحصري"),
     "abdulbasit": ("Abdul_Basit_Murattal_192kbps", "عبد الباسط عبد الصمد"),
 }
 AR = str.maketrans("0123456789", "٠١٢٣٤٥٦٧٨٩")
