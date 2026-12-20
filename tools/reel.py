@@ -91,7 +91,12 @@ def balanced(d, text, f, maxw):
     return lines
 
 
-def draw_block(img, text, f, cy, maxw, fill=(255, 255, 255, 255), lh=1.0, shadow=10, box=None):
+def plain(w):
+    """letters only (no harakat / Quranic marks), for matching a highlighted word"""
+    return re.sub(r"[^ء-ي]", "", w.replace("ٱ", "ا"))
+
+
+def draw_block(img, text, f, cy, maxw, fill=(255, 255, 255, 255), lh=1.0, shadow=10, box=None, hl=None, hl_fill=None):
     d = ImageDraw.Draw(img)
     lines = balanced(d, text, f, maxw)
     asc, desc = f.getmetrics(); lineh = int((asc + desc) * lh)
@@ -109,6 +114,23 @@ def draw_block(img, text, f, cy, maxw, fill=(255, 255, 255, 255), lh=1.0, shadow
     d = ImageDraw.Draw(img)
     for i, l in enumerate(lines):
         d.text((W / 2, top + i * lineh + lineh / 2), l, font=f, fill=fill, anchor="mm", direction="rtl")
+    if hl:  # recolour one word (the word whose meaning is shown under the ayah), Ahmed 20 Dec
+        for i, l in enumerate(lines):
+            ws = l.split()
+            for j, w in enumerate(ws):
+                if plain(hl) not in plain(w):
+                    continue
+                lw = d.textlength(l, font=f, direction="rtl"); right = (W + lw) / 2
+                pre = d.textlength(" ".join(ws[:j] + [""]), font=f, direction="rtl") if j else 0
+                ww = d.textlength(w, font=f, direction="rtl")
+                x1, x0 = right - pre + 6, right - pre - ww - 6
+                lay = Image.new("RGBA", img.size, (0, 0, 0, 0))
+                ImageDraw.Draw(lay).text((W / 2, top + i * lineh + lineh / 2), l, font=f, fill=hl_fill, anchor="mm", direction="rtl")
+                m = Image.new("L", img.size, 0)
+                ImageDraw.Draw(m).rectangle([x0, top + i * lineh, x1, top + (i + 1) * lineh], fill=255)
+                img.paste(lay, (0, 0), Image.composite(lay.getchannel("A"), Image.new("L", img.size, 0), m))
+                return top + lineh * len(lines)
+    return top + lineh * len(lines)
 
 
 def main(spec):
@@ -178,7 +200,12 @@ def main(spec):
     fq = font("AmiriQuran.ttf", S.get("ayah_size", 84))
     for i, t in enumerate(segs):
         im = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-        draw_block(im, t, fq, 960, 880, lh=1.55, shadow=14)
+        g = S.get("gloss", {}).get(str(i))  # unfamiliar word: highlighted in the ayah + its simple meaning under it (Ahmed 20 Dec)
+        GOLD = (255, 205, 60, 255)
+        bottom = draw_block(im, t, fq, 960, 880, lh=1.55, shadow=14, hl=g["word"] if g else None, hl_fill=GOLD)
+        if g:  # meaning card sits just under the ayah block (1 or 2 lines)
+            draw_block(im, f"{g['word']} = {g['meaning']}", font("IBMPlexSansArabic_700Bold.ttf", 46), S.get("gloss_y", int(bottom) + 30), 860,
+                       fill=GOLD, lh=1.2, shadow=0, box=(30, 14, (0, 0, 0, 165)))
         im.save(f"{tmp}/s{i}.png")
     # ffmpeg
     bg = S.get("bg")
