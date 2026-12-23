@@ -202,10 +202,10 @@ def main(spec):
         im = Image.new("RGBA", (W, H), (0, 0, 0, 0))
         g = S.get("gloss", {}).get(str(i))  # unfamiliar word: highlighted in the ayah + its simple meaning under it (Ahmed 20 Dec)
         GOLD = (255, 205, 60, 255)
-        bottom = draw_block(im, t, fq, 960, 880, lh=1.55, shadow=14, hl=g["word"] if g else None, hl_fill=GOLD)
+        bottom = draw_block(im, t, fq, S.get("ayah_y", 830), 880, lh=1.55, shadow=14, hl=g["word"] if g else None, hl_fill=GOLD)
         if g:  # meaning card sits just under the ayah block (1 or 2 lines)
-            draw_block(im, f"{g['word']} = {g['meaning']}", font("IBMPlexSansArabic_700Bold.ttf", 46), S.get("gloss_y", int(bottom) + 30), 860,
-                       fill=GOLD, lh=1.2, shadow=0, box=(30, 14, (0, 0, 0, 165)))
+            draw_block(im, f"{g['word']} = {g['meaning']}", font("IBMPlexSansArabic_700Bold.ttf", 66), S.get("gloss_y", int(bottom) + 60), 900,
+                       fill=GOLD, lh=1.2, shadow=0, box=(40, 20, (0, 0, 0, 175)))  # bigger + higher ayah: Ahmed 23 Dec
         im.save(f"{tmp}/s{i}.png")
     # ffmpeg
     bg = S.get("bg")
