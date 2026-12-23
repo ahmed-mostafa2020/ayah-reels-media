@@ -275,7 +275,7 @@ def main(spec):
     # Motion rules (motion/MOTION_RULES.md): calm/premium personality, never opacity-only,
     # entrance = ease-out cubic, exit = ease-in and ~2/3 of the entrance, hook leads, ayah follows (stagger).
     IN, OUT, RISE_IN, RISE_OUT = 0.45, 0.30, 28, 14
-    HOOK_T = min(S.get("hook_secs", 5.0), T)
+    HOOK_T = min(S.get("hook_secs", 6.0), T)  # Ahmed 23 Dec: hook stays 6 s by default
     inputs = (f"-stream_loop -1 -i '{bg}' -i {tmp}/a.wav -loop 1 -t {T:.2f} -i {tmp}/base.png "
               f"-loop 1 -t {T:.2f} -i {tmp}/hook.png ")
     fc = (f"[0:v]scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,fps=30,"
