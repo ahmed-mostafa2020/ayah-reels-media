@@ -96,7 +96,43 @@ def plain(w):
     return re.sub(r"[^ء-ي]", "", w.replace("ٱ", "ا"))
 
 
+def runs_of(line):
+    """split a line into (text, small) runs; {...} marks an honorific drawn in a smaller font (Ahmed 23 Dec)"""
+    return [(t, i % 2 == 1) for i, t in enumerate(re.split(r"[{}]", line)) if t.strip()]
+
+
+def draw_small_block(img, text, f, cy, maxw, fill, lh, shadow, box):
+    """like draw_block, but runs in {braces} (e.g. «عليه السلام») are drawn at ~60% size, laid out right-to-left by hand"""
+    fs = ImageFont.truetype(f.path, int(f.size * 0.6), layout_engine=ImageFont.Layout.RAQM)
+    d = ImageDraw.Draw(img)
+    lines = wrap(d, text, f, maxw)  # braces stay attached to their words while wrapping
+    asc, desc = f.getmetrics(); lineh = int((asc + desc) * lh)
+    top = cy - lineh * len(lines) // 2
+    sp = d.textlength(" ", font=f)
+    def width(l):
+        rs = runs_of(l)
+        return sum(d.textlength(t.strip(), font=fs if s else f, direction="rtl") for t, s in rs) + sp * (len(rs) - 1)
+    if box:
+        bw = max(width(l) for l in lines) + 2 * box[0]; bh = lineh * len(lines) + 2 * box[1]
+        b = Image.new("RGBA", img.size, (0, 0, 0, 0))
+        ImageDraw.Draw(b).rounded_rectangle([(W - bw) / 2, top - box[1], (W + bw) / 2, top - box[1] + bh], radius=28, fill=box[2])
+        img.alpha_composite(b)
+    for layer, col in (("sh", (0, 0, 0, 200)), ("tx", fill)):
+        if layer == "sh" and not shadow: continue
+        lay = Image.new("RGBA", img.size, (0, 0, 0, 0)); ld = ImageDraw.Draw(lay)
+        for i, l in enumerate(lines):
+            x = (W + width(l)) / 2; y = top + i * lineh + lineh / 2
+            for t, s in runs_of(l):
+                ff = fs if s else f
+                ld.text((x, y + (4 if s else 0)), t.strip(), font=ff, fill=col, anchor="rm", direction="rtl")
+                x -= d.textlength(t.strip(), font=ff, direction="rtl") + sp
+        img.alpha_composite(lay.filter(ImageFilter.GaussianBlur(shadow)) if layer == "sh" else lay)
+    return top + lineh * len(lines)
+
+
 def draw_block(img, text, f, cy, maxw, fill=(255, 255, 255, 255), lh=1.0, shadow=10, box=None, hl=None, hl_fill=None):
+    if "{" in text:
+        return draw_small_block(img, text, f, cy, maxw, fill, lh, shadow, box)
     d = ImageDraw.Draw(img)
     lines = balanced(d, text, f, maxw)
     asc, desc = f.getmetrics(); lineh = int((asc + desc) * lh)
