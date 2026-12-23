@@ -204,8 +204,8 @@ def main(spec):
         GOLD = (255, 205, 60, 255)
         bottom = draw_block(im, t, fq, S.get("ayah_y", 830), 880, lh=1.55, shadow=14, hl=g["word"] if g else None, hl_fill=GOLD)
         if g:  # meaning card sits just under the ayah block (1 or 2 lines)
-            draw_block(im, f"{g['word']} = {g['meaning']}", font("IBMPlexSansArabic_700Bold.ttf", 66), S.get("gloss_y", int(bottom) + 60), 900,
-                       fill=GOLD, lh=1.2, shadow=0, box=(40, 20, (0, 0, 0, 175)))  # bigger + higher ayah: Ahmed 23 Dec
+            draw_block(im, f"{g['word']} = {g['meaning']}", font("IBMPlexSansArabic_700Bold.ttf", 56), S.get("gloss_y", int(bottom) + 95), 900,
+                       fill=GOLD, lh=1.2, shadow=0, box=(34, 16, (0, 0, 0, 175)))  # bigger + higher ayah: Ahmed 23 Dec
         im.save(f"{tmp}/s{i}.png")
     # ffmpeg
     bg = S.get("bg")
@@ -239,11 +239,12 @@ def main(spec):
     # Motion rules (motion/MOTION_RULES.md): calm/premium personality, never opacity-only,
     # entrance = ease-out cubic, exit = ease-in and ~2/3 of the entrance, hook leads, ayah follows (stagger).
     IN, OUT, RISE_IN, RISE_OUT = 0.45, 0.30, 28, 14
+    HOOK_T = min(S.get("hook_secs", 5.0), T)
     inputs = (f"-stream_loop -1 -i '{bg}' -i {tmp}/a.wav -loop 1 -t {T:.2f} -i {tmp}/base.png "
               f"-loop 1 -t {T:.2f} -i {tmp}/hook.png ")
     fc = (f"[0:v]scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,fps=30,"
           f"colorchannelmixer=rr=0.93:gg=0.85:bb=0.76,eq=saturation=0.9:contrast=1.04,setsar=1,format=yuva420p[bg];[bg][2:v]overlay=0:0[v0];"
-          f"[3:v]format=rgba,fade=in:st=0.05:d=0.6:alpha=1[hk];"
+          f"[3:v]format=rgba,fade=in:st=0.05:d=0.6:alpha=1,fade=out:st={HOOK_T-0.4:.2f}:d=0.4:alpha=1[hk];"  # hook only first 5 s (Ahmed 23 Dec)
           f"[v0][hk]overlay=0:'22*pow(1-clip((t-0.05)/0.6,0,1),3)':eval=frame[vh];")
     last = "vh"
     for i in range(len(segs)):
